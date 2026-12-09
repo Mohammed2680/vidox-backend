@@ -1,0 +1,22 @@
+services:
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    init: true
+    read_only: true
+    restart: unless-stopped
+    container_name: vidox-cobalt
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      API_URL: "${COBALT_API_URL:-http://localhost:9000/}"
+      # Configure API keys or Turnstile before exposing this service publicly.
+      # See the official protection guide before removing the localhost bind.
+    labels:
+      - com.centurylinklabs.watchtower.scope=vidox-cobalt
+
+  watchtower:
+    image: ghcr.io/containrrr/watchtower
+    restart: unless-stopped
+    command: --cleanup --scope vidox-cobalt --interval 900 --include-restarting
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
